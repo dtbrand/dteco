@@ -1472,6 +1472,8 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
             if (newBtn) newBtn.style.display = 'none';
             var saveRow = document.getElementById('coSaveAddressRow');
             if (saveRow) saveRow.style.display = 'none';
+            var guestForm = document.getElementById('coManualAddressForm');
+            if (guestForm) guestForm.style.display = 'block';
             return;
         }
 
@@ -2019,6 +2021,11 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
         fetch('/api/orders.php', { method: 'POST', body: orderFormData })
         .then(function(r) { return r.json(); })
         .then(function(res) {
+            if (res && res.success === false) {
+                var rejected = new Error(res.message || res.error || 'We could not place this order. Please review your bag and try again.');
+                rejected.orderRejected = true;
+                throw rejected;
+            }
             if (res.order && res.order.order_number) {
                 orderNum = res.order.order_number;
                 coActiveOrderNumber = orderNum;
@@ -2067,6 +2074,10 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
                 placeBtn.style.opacity = '1';
                 placeBtn.style.cursor = 'pointer';
                 window.selectPaymentMethod(activePaymentMethod);
+            }
+            if (err && err.orderRejected) {
+                showCoNotice(err.message, false);
+                return;
             }
             // Fallback: Direct WhatsApp Order Routing
             completeOrderSuccess(orderNum, {

@@ -218,6 +218,7 @@
         document.querySelectorAll('.card-add-cart-btn, .btn-add-cart, [data-action="add-cart"]').forEach(function(btn) {
             if (btn.dataset.dtWired) return;
             btn.dataset.dtWired = '1';
+            if (btn.hasAttribute('onclick')) return;
             var id = btn.dataset.id || btn.dataset.productId || btn.closest('[data-id]')?.dataset.id;
             if (!id) return;
             btn.addEventListener('click', function(e) {
@@ -241,6 +242,7 @@
                 var path = btn.querySelector('svg path');
                 if (path) { path.setAttribute('fill','#DC2626'); path.setAttribute('stroke','#DC2626'); }
             }
+            if (btn.hasAttribute('onclick')) return;
             btn.addEventListener('click', function(e) {
                 e.preventDefault(); e.stopPropagation();
                 window.dtToggleWishlist(id);

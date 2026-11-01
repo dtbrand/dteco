@@ -73,7 +73,7 @@ class CartManager
 
             // 2. Check product status (stale / draft / inactive / deleted handling)
             $productStatus = strtolower((string)($p['status'] ?? 'active'));
-            if ($productStatus !== 'active') {
+            if (!in_array($productStatus, ['active', 'in_stock', 'low_stock'], true)) {
                 $errors[] = "'{$p['name']}' is currently unavailable ({$productStatus}). Please remove it from your cart.";
                 $allValid = false;
                 continue;

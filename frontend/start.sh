@@ -43,7 +43,7 @@ start_mariadb() {
   if ! mariadb-admin --socket="$SOCK" ping --silent >/dev/null 2>&1; then
     log "starting MariaDB"
     setsid nohup mariadbd --user=root --datadir="$DATA_DIR" --socket="$SOCK" \
-      --bind-address=127.0.0.1 --port=3306 \
+      --bind-address=127.0.0.1 --port=3306 --sql-mode=NO_ENGINE_SUBSTITUTION \
       --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci \
       --max-allowed-packet=256M --log-error=/var/log/mariadb.err.log >/dev/null 2>&1 &
     for _ in $(seq 1 60); do

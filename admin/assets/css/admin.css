@@ -518,6 +518,38 @@ textarea:focus,
     display: none;
 }
 
+/* Sidebar footer Sign Out — pale gold pill */
+.adm-sidebar-logout-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: calc(100% - 16px);
+    margin: 0 8px 12px;
+    padding: 9px 12px;
+    background: #FAF5E8;
+    border: 1px solid #D4AF37;
+    border-radius: 10px;
+    color: #705114;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.adm-sidebar-logout-btn:hover {
+    background: #F5ECCE;
+    color: #5A4210;
+    border-color: #8A681F;
+    transform: translateY(-1px);
+}
+
+.adm-sidebar.collapsed .adm-sidebar-logout-text {
+    display: none;
+}
+
+
 .adm-side-user-name {
     font-size: 0.82rem;
     font-weight: 800;

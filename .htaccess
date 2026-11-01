@@ -143,6 +143,7 @@ Options -Indexes -MultiViews
     RewriteRule ^admin/products/([^/]+)/([^/]+\.php)$ admin/products/$1/$2 [QSA,L]
 
     # Admin two-segment clean URLs (e.g. /admin/settings/payment -> admin/settings/payment.php)
+    RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^admin/([a-zA-Z0-9_-]+)/([a-zA-Z0-9_-]+)/?$ admin/$1/$2.php [QSA,L]
 
     RewriteRule ^admin/([^/]+)/?$ admin/$1/index.php [QSA,L]

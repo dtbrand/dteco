@@ -64,8 +64,9 @@ class ContentManager
                 $where[] = "`status` = 'active'";
             }
             if (!empty($mappedType)) {
-                $where[] = "(`banner_type` = :type OR `placement` = :type)";
+                $where[] = "(`banner_type` = :type OR `placement` = :type_placement)";
                 $params[':type'] = $mappedType;
+                $params[':type_placement'] = $mappedType;
             }
 
             $whereSql = !empty($where) ? "WHERE " . implode(" AND ", $where) : "";

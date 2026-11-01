@@ -48,7 +48,7 @@ if (!empty($dbCategories)) {
             'name' => $cName,
             'slug' => $c['slug'] ?? strtolower(str_replace(' ', '-', $cName)),
             'count' => $cCount . ' Designs',
-            'img' => !empty($c['image']) ? $c['image'] : ('/assets/images/product' . (($idx % 6) + 1) . '.png'),
+            'img' => (!empty($c['image']) && !preg_match('#/(category-sarees|hero-banner)\.png$#i', $c['image'])) ? $c['image'] : ('/assets/images/product' . (($idx % 6) + 1) . '.png'),
             'price_from' => 'Direct Surat Wholesale',
             'badge' => 'Verified Mill',
             'tagline' => !empty($c['description']) ? (strlen($c['description']) > 40 ? substr($c['description'], 0, 40) . '...' : $c['description']) : 'Authentic Collection'

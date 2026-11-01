@@ -13,6 +13,5 @@ php8.2-intl=8.2.35-1~deb12u1
 php8.2-mbstring=8.2.35-1~deb12u1
 php8.2-mysql=8.2.35-1~deb12u1
 php8.2-opcache=8.2.35-1~deb12u1
-php8.2-redis=5.3.7+4.3.0-3
 php8.2-xml=8.2.35-1~deb12u1
 php8.2-zip=8.2.35-1~deb12u1
