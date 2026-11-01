@@ -1,0 +1,10 @@
+{
+  "name": "arniya-preview-runtime",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Runs the PHP storefront (Apache + PHP-FPM + MariaDB) on port 3000 for the Emergent preview",
+  "scripts": {
+    "start": "bash ./start.sh",
+    "build": "echo 'PHP app - nothing to build'"
+  }
+}
