@@ -1,0 +1,35 @@
+{
+  "summary": "Retest of all 9 fixes from iteration 1, plus regression. Backend pytest: 54/54 pass (47 old checks + 7 new: 4 admin directory URLs, /admin/settings/payment, robots charset, order over stock rejected). Admin sidebar crawl: 191 links, all return 200. The 'Warning:'/'Notice:' hits on orders, components and shipping/methods pages are UI text, not PHP warnings; /admin returns a 301 to /admin/. Frontend Playwright, each in a fresh context: (1) one Add to Cart click on /shop and home gives exactly 1 line with qty 1, and one heart click keeps the item in the wishlist; (2) guest checkout shows #coManualAddressForm, COD gives HTTP 200 success, the success overlay shows and the order is saved in the DB; (3) logged-in customer (8323134044) checkout uses the saved address, saves the order and clears the cart; (4) an over-stock order gets 400 success:false, a red showCoNotice toast shows the stock message and no success overlay appears; (5) admin login works, the Sign Out button is pale gold, the 4 catalogue directory pages and /admin/settings/payment return 200, the banners page loads DB banners, and add product via the UI returns 201 and the product appears in the list; (6) registration via /account works; (7) the home Shop By Category rail shows product images, none broken; (8) php-fpm-app.log has no Redis or HY093 errors; robots.txt is text/plain; charset=utf-8; MariaDB global sql_mode is NO_ENGINE_SUBSTITUTION. All 9 fixes are verified.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/auth.php register (UI vs API)", "issue": "Phone format is inconsistent. Registering via the /account UI stores phone '+91 7614724182'. Registering via the raw API stores '9350790736'. The checkout saved-address card then shows '+91 +91 8323134044', with the prefix doubled. This is original-code behaviour and cosmetic."},
+      {"endpoint": "php-fpm-app.log", "issue": "Graceful 'Unknown column' SQL fallbacks are still logged on admin reports and customers pages (c.company_name, p.name, values_json, stock_quantity, p.single_piece_price, p.hsn_code). These were already known and accepted."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Home quick-view / checkout UPI QR", "issue": "img.pd-hero-img (quick-view modal) and the UPI QR img have an empty src, so the browser requests '/' as an image. This is harmless; set the src only when the modal opens.", "selector": "img.pd-hero-img, .co-upi-qr-wrapper img", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Admin > Catalogue > Banners", "issues": ["The header says '6 Active Slots' but only 3 banner cards are shown (original code counter)."]},
+      {"screen": "Admin sidebar footer", "issues": ["The Sign Out button has pale-gold styling, but its border-radius is 10px, so it looks like a rounded rectangle rather than a full pill. Acceptable."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_arniya_php_app.py", "/app/backend/tests/crawl_admin_links.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Optional: normalise the customer phone format, so the saved address does not show '+91 +91'",
+    "Optional: avoid empty img src in the quick-view and UPI QR markup"
+  ],
+  "critical_code_review_comments": [
+    "In CartManager the status whitelist now includes 'active', 'in_stock' and 'low_stock'. 'out_of_stock' and 'draft' are still rejected, which is correct.",
+    "Checkout: when the API returns failure, the code calls showCoNotice and returns before showing the success overlay. Verified with an over-stock order."
+  ],
+  "updated_files": ["/app/backend/tests/test_arniya_php_app.py (added 7 iteration-2 tests)"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "Created and then cleaned up: test orders #5, #6, #7 with their items and status history (stock restored), test product #12, and customers 109, 110, 111. Kept test customer 106 (8323134044 / TestPass123). Note: each pytest run creates one TEST_User customer and one TEST_Buyer order that the tests do not delete.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "All iteration-1 bugs are fixed and verified. Use a fresh browser context (page.context.browser.new_context()) for login. Register choice tile: .ac-profile-tile.customer-tile (inside #regProfileChoicePane). The checkout error toast is #coUpiNoticeBanner (position:fixed, so offsetParent is null; check style.display instead). It auto-hides after 3.2s. Cart is in localStorage 'dtbrands_cart', wishlist in 'dtbrands_wishlist'. DB cleanup: mariadb --socket=/run/mysqld/mysqld.sock -uroot u602484543_demodt121 (tables orders, order_items, order_status_history). Products use columns title and stock_qty."
+}

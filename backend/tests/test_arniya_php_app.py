@@ -156,3 +156,28 @@ def test_admin_product_crud(admin_session):
                            headers={"X-Requested-With": "XMLHttpRequest"})
     assert d.json().get("success") is True
     assert name not in requests.get(f"{BASE_URL}/shop").text
+
+
+# ---- Iteration 2 retest: fixes ----
+@pytest.mark.parametrize("path", ["/admin/catalogue/banners/", "/admin/catalogue/categories/", "/admin/catalogue/seo/",
+                                  "/admin/catalogue/subcategories/", "/admin/settings/payment"])
+def test_admin_directory_urls(admin_session, path):
+    r = admin_session.get(f"{BASE_URL}{path}", allow_redirects=False)
+    assert r.status_code == 200, f"{path} -> {r.status_code}"
+    assert "Fatal error" not in r.text
+
+
+def test_robots_charset():
+    r = requests.get(f"{BASE_URL}/robots.txt")
+    assert "utf-8" in r.headers.get("content-type", "").lower()
+
+
+def test_order_over_stock_rejected():
+    p = requests.get(f"{BASE_URL}/api/products.php").json()["products"][0]
+    payload = {"order_number": f"DT-ORD-{random.randint(100000, 999999)}", "customer_name": "TEST_Over",
+               "customer_phone": "9876543210", "shipping_address": "1 Test Street Ring Road, Surat",
+               "shipping_city": "Surat", "shipping_state": "Gujarat", "shipping_pincode": "395002",
+               "payment_method": "cod", "items": [{"id": p["id"], "qty": 99999, "quantity": 99999,
+                                                   "price": p.get("price", 1000)}]}
+    r = requests.post(f"{BASE_URL}/api/orders.php", json=payload)
+    assert r.json().get("success") is not True, r.text
