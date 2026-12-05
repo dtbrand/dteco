@@ -1,0 +1,63 @@
+/* Wishlist price-drop alert banner + wishlist drawer tags */
+.dtpd-banner {
+    position: fixed;
+    left: 20px;
+    bottom: 24px;
+    z-index: 9990;
+    width: min(360px, calc(100vw - 32px));
+    padding: 18px 18px 16px;
+    border-radius: 18px;
+    background: #FFFDF8;
+    border: 1px solid rgba(184, 134, 11, 0.28);
+    box-shadow: 0 24px 60px -18px rgba(38, 26, 4, 0.45), 0 2px 8px rgba(38, 26, 4, 0.08);
+    font-family: 'Inter', sans-serif;
+    color: #1F1A12;
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.dtpd-banner.is-in { opacity: 1; transform: none; }
+.dtpd-close {
+    position: absolute; top: 10px; right: 12px;
+    width: 28px; height: 28px; border: 0; border-radius: 50%;
+    background: transparent; color: #8A7A5C; font-size: 20px; line-height: 1; cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+.dtpd-close:hover { background: #F3ECDD; color: #1F1A12; }
+.dtpd-head { display: flex; gap: 12px; align-items: center; padding-right: 28px; }
+.dtpd-icon {
+    flex: 0 0 40px; width: 40px; height: 40px; border-radius: 12px;
+    display: grid; place-items: center; background: #E7F6EC; color: #15803D;
+}
+.dtpd-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.dtpd-kicker { margin: 0; font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #15803D; }
+.dtpd-title { margin: 2px 0 0; font-size: 15px; font-weight: 800; line-height: 1.3; }
+.dtpd-items { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.dtpd-item {
+    display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: 12px;
+    background: #F8F3E8; text-decoration: none; color: inherit;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.dtpd-item:hover { background: #F1E7D2; transform: translateX(2px); }
+.dtpd-item img { width: 44px; height: 54px; object-fit: cover; border-radius: 8px; flex: 0 0 auto; background: #EFE6D3; }
+.dtpd-item-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.dtpd-item-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dtpd-item-price { display: flex; gap: 6px; align-items: baseline; font-size: 13px; }
+.dtpd-item-price strong { color: #15803D; font-weight: 800; }
+.dtpd-item-price s { color: #9A8F7A; font-size: 12px; }
+.dtpd-item-price em { font-style: normal; font-weight: 800; color: #B8860B; font-size: 12px; }
+.dtpd-more { margin: 8px 2px 0; font-size: 12px; color: #6B5E45; font-weight: 600; }
+.dtpd-cta {
+    width: 100%; margin-top: 14px; padding: 11px 16px; border: 0; border-radius: 999px;
+    background: #1F1A12; color: #F6E7B8; font-weight: 800; font-size: 13px; letter-spacing: 0.04em; cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.dtpd-cta:hover { background: #3A2F1C; transform: translateY(-1px); }
+.wd-drop-tag {
+    display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 3px 9px; border-radius: 999px;
+    background: #E7F6EC; color: #15803D; font-size: 11px; font-weight: 800; letter-spacing: 0.02em;
+}
+.wd-drop-tag svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.6; }
+@media (max-width: 767px) {
+    .dtpd-banner { left: 16px; right: 16px; width: auto; bottom: 96px; }
+}

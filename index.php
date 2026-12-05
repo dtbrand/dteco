@@ -16,10 +16,13 @@ require_once __DIR__ . '/src/ProductCatalog.php';
 require_once __DIR__ . '/src/Database.php';
 require_once __DIR__ . '/src/Auth.php';
 require_once __DIR__ . '/src/RecommendationEngine.php';
+require_once __DIR__ . '/src/HomeHero.php';
 
 use DTBrand\ProductCatalog;
 use DTBrand\Database;
 use DTBrand\Auth;
+
+$heroSlides = \DTBrand\HomeHero::slides();
 
 // ── Dynamic Database-First Catalog Loader with Role-Based Visibility ──
 $currentUser = Auth::getCurrentUser();
@@ -156,10 +159,12 @@ $total_products = count($products);
                     <!-- Slide 1: Primary Brand Showcase (Server Video 1) -->
                     <div class="coyu-video-slide active" data-slide-index="0">
                         <div class="coyu-video-slide-media">
-                            <img src="/assets/images/uploads/dt_20260828_213539_afb8ec67.jpg" alt="Curated Fresh Always on Trend" class="coyu-video-poster" onerror="this.onerror=null; this.src='/assets/images/product1.png';" />
-                            <video class="coyu-video-bg" loop muted playsinline preload="auto">
-                                <source src="/assets/images/uploads/dt_20260828_014351_46a2137a.mp4" type="video/mp4">
+                            <img src="<?php echo htmlspecialchars($heroSlides[1]['display_poster']); ?>" alt="Curated Fresh Always on Trend" class="coyu-video-poster" data-testid="home-hero-1-poster" onerror="this.onerror=null; this.src='<?php echo $heroSlides[1]['fallback']; ?>';" />
+                            <?php if ($heroSlides[1]['video'] !== ''): ?>
+                            <video class="coyu-video-bg" loop muted playsinline preload="auto" poster="<?php echo htmlspecialchars($heroSlides[1]['display_poster']); ?>" data-testid="home-hero-1-video">
+                                <source src="<?php echo htmlspecialchars($heroSlides[1]['video']); ?>" type="video/mp4">
                             </video>
+                            <?php endif; ?>
                         </div>
                         <div class="coyu-video-overlay"></div>
                         <div class="coyu-slide-content">
@@ -182,10 +187,12 @@ $total_products = count($products);
                     <!-- Slide 2: Surat Wholesale & Reseller Advantage (Server Video 2) -->
                     <div class="coyu-video-slide" data-slide-index="1">
                         <div class="coyu-video-slide-media">
-                            <img src="/assets/images/uploads/dt_20260828_213617_6463526c.jpg" alt="Surat Mill Factory Rates" class="coyu-video-poster" onerror="this.onerror=null; this.src='/assets/images/product2.png';" />
-                            <video class="coyu-video-bg" loop muted playsinline preload="metadata">
-                                <source src="/assets/images/uploads/dt_20260828_213600_8d474427.mp4" type="video/mp4">
+                            <img src="<?php echo htmlspecialchars($heroSlides[2]['display_poster']); ?>" alt="Surat Mill Factory Rates" class="coyu-video-poster" data-testid="home-hero-2-poster" onerror="this.onerror=null; this.src='<?php echo $heroSlides[2]['fallback']; ?>';" />
+                            <?php if ($heroSlides[2]['video'] !== ''): ?>
+                            <video class="coyu-video-bg" loop muted playsinline preload="metadata" poster="<?php echo htmlspecialchars($heroSlides[2]['display_poster']); ?>" data-testid="home-hero-2-video">
+                                <source src="<?php echo htmlspecialchars($heroSlides[2]['video']); ?>" type="video/mp4">
                             </video>
+                            <?php endif; ?>
                         </div>
                         <div class="coyu-video-overlay"></div>
                         <div class="coyu-slide-content">

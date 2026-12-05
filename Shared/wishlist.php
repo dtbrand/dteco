@@ -423,14 +423,9 @@ if (!window.allProducts || !window.allProducts.length) {
 
         if (items.length === 0) {
             /* Render Animated Floating Heart SVG Empty Wishlist + Recommended Product Slider */
-            var products = window.allProducts || [
-                { id: 2, name: 'Banarasi Zari Saree', price: 8499, image: '/Shared/Asset/images/product2.png' },
-                { id: 4, name: 'Georgette Bloom Saree', price: 3299, image: '/Shared/Asset/images/product4.png' },
-                { id: 6, name: 'Bridal Zardosi Lehenga', price: 24999, image: '/Shared/Asset/images/product6.png' },
-                { id: 7, name: 'Mustard Block Print', price: 1899, image: '/Shared/Asset/images/product7.png' }
-            ];
+            var products = (window.allProducts || window.catalogProducts || []).slice(0, 8);
 
-            var fullList = products.concat(products);
+            var fullList = products.length ? products.concat(products) : [];
 
             var sliderCardsHtml = fullList.map(function(p) {
                 var imgSrc = p.image || p.img || '/assets/images/product1.png';
@@ -460,7 +455,7 @@ if (!window.allProducts || !window.allProducts.length) {
                         '<span>EXPLORE CATALOGUE</span> <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' +
                     '</button>' +
 
-                    '<div class="wd-recommend-section">' +
+                    (fullList.length ? '<div class="wd-recommend-section">' +
                         '<div class="wd-rec-head">' +
                             '<span style="display:inline-flex; align-items:center; gap:5px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>RECOMMENDED FOR YOU</span>' +
                             '<span style="font-size:0.65rem; opacity:0.8;">SWIPE &rsaquo;</span>' +
@@ -468,7 +463,7 @@ if (!window.allProducts || !window.allProducts.length) {
                         '<div class="wd-rec-track" id="wdRecTrack">' +
                             sliderCardsHtml +
                         '</div>' +
-                    '</div>' +
+                    '</div>' : '') +
                 '</div>';
 
             setTimeout(function() {
@@ -479,14 +474,20 @@ if (!window.allProducts || !window.allProducts.length) {
         } else {
             var html = '';
             items.forEach(function(item, idx) {
-                var imgUrl = item.image || '/Shared/Asset/images/product1.png';
+                var imgUrl = item.image || '/assets/images/no-image.svg';
+                var drop = (window.dtPriceDrops || {})[parseInt(item.product_id || item.id, 10)];
+                var fmt = function(n) { return Math.round(Number(n) || 0).toLocaleString('en-IN'); };
+                var priceHtml = drop
+                    ? '<span class="wd-item-price" data-testid="wishlist-item-drop-price">₹' + fmt(drop.price) + ' <span class="wd-item-old">₹' + fmt(drop.saved_price) + '</span></span>' +
+                      '<span class="wd-drop-tag" data-testid="wishlist-item-drop-tag"><svg viewBox="0 0 24 24"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline></svg>Price dropped ₹' + fmt(drop.drop_amount) + ' (' + drop.drop_percent + '% less)</span>'
+                    : '<span class="wd-item-price">₹' + fmt(item.price) + (Number(item.old_price) > Number(item.price) ? ' <span class="wd-item-old">₹' + fmt(item.old_price) + '</span>' : '') + '</span>';
 
                 html += '<div class="wd-item" data-index="' + idx + '">' +
-                    '<img src="' + imgUrl + '" alt="' + item.name + '" class="wd-item-img" />' +
+                    '<img src="' + imgUrl + '" alt="' + item.name + '" class="wd-item-img" onerror="this.onerror=null;this.src=\'/assets/images/no-image.svg\';" />' +
                     '<div class="wd-item-info">' +
                         '<h4 class="wd-item-title">' + item.name + '</h4>' +
                         '<span class="wd-item-meta">' + (item.category || 'Ethnic Wear') + ' &bull; ' + (item.fabric || 'Pure Silk') + ' &bull; ' + (item.color || 'Standard') + '</span>' +
-                        '<span class="wd-item-price">₹' + Number(item.price).toLocaleString('en-IN') + (item.old_price ? ' <span class="wd-item-old">₹' + Number(item.old_price).toLocaleString('en-IN') + '</span>' : '') + '</span>' +
+                        priceHtml +
                         '<div class="wd-actions">' +
                             '<button class="wd-move-bag-btn" onclick="window.moveToBag(' + idx + ')"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg> <span>MOVE TO BAG</span></button>' +
                             '<button class="wd-remove-btn" onclick="window.removeFromWishlist(' + idx + ')"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg> <span>Remove</span></button>' +
@@ -600,3 +601,5 @@ if (!window.allProducts || !window.allProducts.length) {
     }, 50);
 })();
 </script>
+<link rel="stylesheet" href="/assets/css/price-drop-alerts.css?v=<?php echo @filemtime(dirname(__DIR__) . '/assets/css/price-drop-alerts.css') ?: '1'; ?>">
+<script src="/assets/js/price-drop-alerts.js?v=<?php echo @filemtime(dirname(__DIR__) . '/assets/js/price-drop-alerts.js') ?: '1'; ?>" defer></script>

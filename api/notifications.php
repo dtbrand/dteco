@@ -179,7 +179,7 @@ try {
                 $stmt = $pdo->prepare("UPDATE notifications SET is_read = 1 WHERE id = ?");
                 $stmt->execute([$id]);
             } else {
-                $pdo->exec("UPDATE notifications SET is_read = 1 WHERE is_read = 0");
+                $pdo->exec("UPDATE notifications SET is_read = 1 WHERE is_read = 0 AND customer_id IS NULL");
             }
         }
         echo json_encode(['success' => true, 'message' => 'Notifications marked as read']);
@@ -240,36 +240,15 @@ try {
     $unreadCount = 0;
 
     if ($pdo !== null && !Database::isMockMode()) {
-        $whereSql = $unreadOnly ? "WHERE is_read = 0" : "";
+        // Admin bell: staff notifications only (customer alerts such as price drops belong to the shopper).
+        $whereSql = "WHERE customer_id IS NULL" . ($unreadOnly ? " AND is_read = 0" : "");
         $stmt = $pdo->prepare("SELECT * FROM notifications {$whereSql} ORDER BY id DESC LIMIT ?");
         $stmt->bindValue(1, $limit, \PDO::PARAM_INT);
         $stmt->execute();
         $notifications = $stmt->fetchAll() ?: [];
 
-        $cntRow = $pdo->query("SELECT COUNT(*) as unread FROM notifications WHERE is_read = 0")->fetch();
+        $cntRow = $pdo->query("SELECT COUNT(*) as unread FROM notifications WHERE customer_id IS NULL AND is_read = 0")->fetch();
         $unreadCount = (int)($cntRow['unread'] ?? 0);
-    } else {
-        $notifications = [
-            [
-                'id' => 1,
-                'type' => 'order',
-                'title' => 'New Wholesale Order #DT-88921',
-                'message' => 'Shree Balaji Sarees (Ahmedabad) placed a wholesale bale order of ₹45,000.',
-                'link' => '/admin/orders/view.php?id=1',
-                'is_read' => 0,
-                'created_at' => date('Y-m-d H:i:s', strtotime('-15 minutes'))
-            ],
-            [
-                'id' => 2,
-                'type' => 'inventory',
-                'title' => 'Low Stock Alert: Kanjivaram Brocade',
-                'message' => 'SKU: KLN-SR-111 has only 3 physical pieces left in Surat Loom Depot.',
-                'link' => '/admin/products/variants/',
-                'is_read' => 0,
-                'created_at' => date('Y-m-d H:i:s', strtotime('-1 hour'))
-            ]
-        ];
-        $unreadCount = 2;
     }
 
     echo json_encode([
