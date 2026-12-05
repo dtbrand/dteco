@@ -1006,64 +1006,6 @@
     });
 
     /* ═════════════════════════════════════════════════════════════════════
-       SECTION 20: RECOMMENDED FOR YOU (2-LINE HORIZONTAL SCROLL)
-    ═════════════════════════════════════════════════════════════════════ */
-    var recTrack = document.getElementById('recommendedGrid');
-    var recThumb = document.getElementById('recScrollbarThumb');
-    var recScrollbar = document.getElementById('recScrollbarTrack');
-
-    function syncRecScrollbar() {
-        if (!recTrack || !recThumb || !recScrollbar) return;
-        var maxScroll = recTrack.scrollWidth - recTrack.clientWidth;
-        if (maxScroll <= 5) {
-            recScrollbar.style.display = 'none';
-            return;
-        }
-        recScrollbar.style.display = 'block';
-
-        var percent = recTrack.scrollLeft / maxScroll;
-        var thumbWidth = Math.max(28, (recTrack.clientWidth / recTrack.scrollWidth) * recScrollbar.clientWidth);
-        var maxMove = recScrollbar.clientWidth - thumbWidth;
-        recThumb.style.width = thumbWidth + 'px';
-        recThumb.style.transform = 'translateX(' + (percent * maxMove) + 'px)';
-    }
-
-    if (recTrack) {
-        recTrack.addEventListener('scroll', syncRecScrollbar, { passive: true });
-        syncRecScrollbar();
-    }
-
-    window.slideRecommended = function(direction) {
-        if (!recTrack) return;
-        var step = recTrack.clientWidth * 0.75;
-        recTrack.scrollBy({ left: direction * step, behavior: 'smooth' });
-    };
-
-    window.filterRecommendedCategory = function(cat, btn) {
-        // Update active filter pill
-        var pills = document.querySelectorAll('.rec-filter-pill');
-        pills.forEach(function(p) { p.classList.remove('active'); });
-        if (btn) btn.classList.add('active');
-
-        // Filter cards
-        var cards = document.querySelectorAll('#recommendedGrid .rec-card');
-        var selectedCat = (cat || 'All').toLowerCase();
-        cards.forEach(function(card) {
-            var itemCat = (card.getAttribute('data-category') || '').toLowerCase();
-            if (selectedCat === 'all' || itemCat.indexOf(selectedCat) !== -1 || selectedCat.indexOf(itemCat) !== -1) {
-                card.style.display = 'flex';
-            } else {
-                card.style.display = 'none';
-            }
-        });
-
-        if (recTrack) {
-            recTrack.scrollTo({ left: 0, behavior: 'smooth' });
-            setTimeout(syncRecScrollbar, 200);
-        }
-    };
-
-    /* ═════════════════════════════════════════════════════════════════════
        SMART SHOP BY CATEGORY CAROUSEL RAIL & FILTER CONTROLLER
     ═════════════════════════════════════════════════════════════════════ */
     var catTrack = document.getElementById('homeCatScrollTrack');

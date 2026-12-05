@@ -15,6 +15,7 @@ if (!file_exists(__DIR__ . '/.installed')) {
 require_once __DIR__ . '/src/ProductCatalog.php';
 require_once __DIR__ . '/src/Database.php';
 require_once __DIR__ . '/src/Auth.php';
+require_once __DIR__ . '/src/RecommendationEngine.php';
 
 use DTBrand\ProductCatalog;
 use DTBrand\Database;
@@ -126,6 +127,7 @@ $total_products = count($products);
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#8A681F">
     <link rel="stylesheet" href="/assets/css/home.css?v=<?php echo @filemtime(__DIR__ . '/assets/css/home.css') ?: '3.2.1'; ?>">
+    <link rel="stylesheet" href="/assets/css/home-recommendations.css?v=<?php echo @filemtime(__DIR__ . '/assets/css/home-recommendations.css') ?: '1.0.0'; ?>">
 
     <!-- ════════════ GLOBAL DATA BOOTSTRAP ════════════ -->
     <script>
@@ -550,89 +552,51 @@ $total_products = count($products);
         </div>
     </section>
 
-    <!-- ════════════ SECTION 20: RECOMMENDED FOR YOU (2-LINE HORIZONTAL SCROLL) ════════════ -->
-    <?php if (!empty($products)): ?>
-    <section class="home-section rec-section" id="section-recommended">
+    <!-- ════════════ SECTION 20: RECOMMENDED FOR YOU (REAL PERSONALISED PICKS) ════════════ -->
+    <?php
+    $recCustomerId = ($currentUser && !empty($currentUser['id'])) ? (int)$currentUser['id'] : null;
+    $recInitial = \DTBrand\RecommendationEngine::recommend($currentUserRole, [], $recCustomerId, 12);
+    ?>
+    <?php if (!empty($recInitial['products'])): ?>
+    <section class="home-section dtr-section" id="section-recommended" aria-labelledby="recommendedTitle">
         <div class="home-section-container">
-            <!-- Luxury Section Header with Badges, Subtitle and Controls -->
-            <div class="rec-section-header">
-                <div class="rec-header-titles">
-                    <div class="rec-ai-badge-wrap">
-                        <span class="rec-ai-badge"><span class="rec-sparkle"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span> AI PERSONALIZED PICKS</span>
-                        <span class="rec-match-pill">● 98% Match Rate</span>
+            <div class="dtr-head">
+                <div class="dtr-head-text">
+                    <div class="dtr-eyebrow">
+                        <span class="dtr-eyebrow-badge" id="dtrModeBadge">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                            <span id="dtrModeLabel">Trending Picks</span>
+                        </span>
+                        <span class="dtr-context-pill" id="dtrContextPill"><span class="dtr-live-dot"></span><span id="dtrContextText">Ranked by ratings &amp; bestsellers</span></span>
                     </div>
-                    <h2 class="home-section-title rec-title" id="recommendedTitle">Recommended For You</h2>
-                    <p class="rec-subtitle">Tailored ethnic collections curated from Surat looms based on your browsing & boutique trends.</p>
+                    <h2 class="home-section-title dtr-title" id="recommendedTitle">Recommended For You</h2>
+                    <p class="dtr-subtitle" id="dtrSubtitle">Browse, save or add pieces to your bag — these picks re-rank instantly around the categories, fabrics and price range you love.</p>
                 </div>
-                
-                <div class="rec-header-controls">
-                    <div class="rec-nav-arrows">
-                        <button type="button" class="rec-arrow-btn rec-prev-arrow" onclick="window.slideRecommended(-1)" aria-label="Previous Recommendations">
-                            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                        </button>
-                        <button type="button" class="rec-arrow-btn rec-next-arrow" onclick="window.slideRecommended(1)" aria-label="Next Recommendations">
-                            <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                        </button>
-                    </div>
+                <div class="dtr-nav">
+                    <button type="button" class="dtr-arrow" id="dtrPrev" aria-label="Previous recommendations" disabled>
+                        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    </button>
+                    <button type="button" class="dtr-arrow" id="dtrNext" aria-label="Next recommendations">
+                        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </button>
                 </div>
             </div>
 
-            <!-- Category Filter Pills Bar -->
-            <div class="rec-filter-pills-bar">
-                <button type="button" class="rec-filter-pill active" onclick="window.filterRecommendedCategory('All', this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>All Picks (<?= count($products) ?>)</button>
-                <?php foreach ($categoriesList as $catItem): ?>
-                <button type="button" class="rec-filter-pill" onclick="window.filterRecommendedCategory('<?= htmlspecialchars($catItem['name']) ?>', this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path></svg><?= htmlspecialchars($catItem['name']) ?></button>
-                <?php endforeach; ?>
-            </div>
+            <div class="dtr-pills" id="dtrPills" role="tablist" aria-label="Filter recommendations by category"></div>
 
-            <!-- 2-Line Horizontal Scrolling Multi-Row Track (Desktop: 5 per row, Mobile: 2 per row) -->
-            <div class="rec-scroll-wrap" id="recScrollWrap">
-                <div class="rec-scroll-track" id="recommendedGrid">
-                    <?php 
-                    // Duplicate products for rich continuous 2-row multi-page scroll
-                    $allRecProducts = array_merge($products, $products);
-                    foreach ($allRecProducts as $idx => $p): 
-                        $aiScore = 95 + ($idx % 5);
-                        $profit = !empty($p['reseller_profit']) ? $p['reseller_profit'] : round($p['price'] * 0.4);
-                        $oldP = !empty($p['old_price']) ? $p['old_price'] : round($p['price'] * 1.5);
-                        $disc = !empty($p['discount']) ? $p['discount'] : round((($oldP - $p['price']) / $oldP) * 100);
-                        $rating = !empty($p['rating']) ? $p['rating'] : '4.9';
-                        $reviews = !empty($p['reviews_count']) ? $p['reviews_count'] : 84;
-                    ?>
-                    <article class="rec-card" data-category="<?= htmlspecialchars($p['category']) ?>" data-product-id="<?= $p['id'] ?>">
-                        <!-- Pure Luxury Image Showcase with Badges & Action Overlays -->
-                        <div class="rec-img-wrap">
-                            <a href="/product.php?id=<?= $p['id'] ?>" class="rec-img-link" title="<?= htmlspecialchars($p['name']) ?>">
-                                <img src="<?= $p['image'] ?>" alt="<?= htmlspecialchars($p['name']) ?>" class="rec-card-img" loading="lazy" />
-                            </a>
-                            
-                            <!-- AI Match & Discount Badges -->
-                            <div class="rec-badges-top">
-                                <span class="rec-badge-ai"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:3px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><?= $aiScore ?>% Match</span>
-                                <span class="rec-badge-disc"><?= $disc ?>% OFF</span>
-                            </div>
-
-                            <!-- Quick Action Buttons Overlay -->
-                            <div class="rec-overlay-actions">
-                                <button type="button" class="rec-action-btn rec-wishlist-btn card-wishlist-btn" data-id="<?= $p['id'] ?>" onclick="event.preventDefault();event.stopPropagation();if(typeof window.dtToggleWishlist==='function'){window.dtToggleWishlist(<?= $p['id'] ?>);}else if(typeof window.toggleWishlistProduct==='function'){window.toggleWishlistProduct(<?= $p['id'] ?>);}" aria-label="Add to Wishlist" title="Add to Wishlist">
-                                    <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-                                </button>
-                                <button type="button" class="rec-action-btn rec-quickview-btn" onclick="if(typeof openQuickView==='function'){openQuickView(<?= $p['id'] ?>);}else{window.location.href='/product.php?id=<?= $p['id'] ?>';} event.stopPropagation();" aria-label="Quick View" title="Quick View">
-                                    <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-                    <?php endforeach; ?>
+            <div class="dtr-track" id="recommendedGrid" aria-live="polite">
+                <?php for ($s = 0; $s < 5; $s++): ?>
+                <div class="dtr-card dtr-skeleton" aria-hidden="true">
+                    <div class="dtr-media"></div>
+                    <div class="dtr-body"><span class="dtr-sk-line w40"></span><span class="dtr-sk-line w90"></span><span class="dtr-sk-line w60"></span><span class="dtr-sk-btn"></span></div>
                 </div>
+                <?php endfor; ?>
             </div>
 
-            <!-- Scroll Progress Track Indicator -->
-            <div class="rec-scrollbar-track" id="recScrollbarTrack">
-                <div class="rec-scrollbar-thumb" id="recScrollbarThumb"></div>
-            </div>
+            <div class="dtr-progress" id="dtrProgress"><div class="dtr-progress-thumb" id="dtrProgressThumb"></div></div>
         </div>
     </section>
+    <script>window.DT_REC_INITIAL = <?= json_encode($recInitial, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
     <?php endif; /* end Recommended For You */ ?>
 
     <!-- ════════════ SECTION 21: RECENTLY VIEWED ════════════ -->
@@ -1254,6 +1218,7 @@ $total_products = count($products);
 
 <!-- ════════════ MASTER ENGINE SCRIPT ════════════ -->
 <script src="/assets/js/home.js?v=<?php echo time(); ?>"></script>
+<script src="/assets/js/home-recommendations.js?v=<?php echo @filemtime(__DIR__ . '/assets/js/home-recommendations.js') ?: '1.0.0'; ?>"></script>
 
 </body>
 </html>
