@@ -137,7 +137,7 @@ class ReportManager
                 $totalCustomers = (int)$stmtCust->fetchColumn();
 
                 // Products count and low stock
-                $stmtProd = $pdo->query("SELECT COUNT(*), SUM(CASE WHEN stock_quantity <= 5 THEN 1 ELSE 0 END) FROM products");
+                $stmtProd = $pdo->query("SELECT COUNT(*), SUM(CASE WHEN stock_qty <= 5 THEN 1 ELSE 0 END) FROM products");
                 $pRow = $stmtProd->fetch(\PDO::FETCH_NUM);
                 if ($pRow) {
                     $totalProducts = (int)$pRow[0];
@@ -458,9 +458,9 @@ class ReportManager
                         p.title,
                         p.sku,
                         COALESCE(p.category, 'Ethnic Wear') as category,
-                        p.single_piece_price as price,
-                        COALESCE(p.wholesale_price, p.single_piece_price * 0.70) as cost_price,
-                        p.stock_quantity as stock,
+                        p.price,
+                        COALESCE(p.wholesale_price, p.price * 0.70) as cost_price,
+                        p.stock_qty as stock,
                         COALESCE(SUM(oi.quantity), 0) as units_sold,
                         COALESCE(SUM(oi.subtotal), 0) as total_gmv
                     FROM products p
@@ -540,7 +540,7 @@ class ReportManager
                         COUNT(DISTINCT p.id) as product_count,
                         COALESCE(SUM(oi.quantity), 0) as units_sold,
                         COALESCE(SUM(oi.subtotal), 0) as gmv,
-                        COALESCE(AVG(p.single_piece_price), 0) as avg_price
+                        COALESCE(AVG(p.price), 0) as avg_price
                     FROM products p
                     LEFT JOIN order_items oi ON p.id = oi.product_id
                     GROUP BY category_name
@@ -607,17 +607,17 @@ class ReportManager
                     SELECT 
                         id, title, sku, 
                         COALESCE(category, 'Silk Sarees') as category,
-                        stock_quantity,
-                        single_piece_price,
-                        COALESCE(wholesale_price, single_piece_price * 0.70) as cost_price
+                        stock_qty,
+                        price,
+                        COALESCE(wholesale_price, price * 0.70) as cost_price
                     FROM products
-                    ORDER BY stock_quantity ASC
+                    ORDER BY stock_qty ASC
                 ");
                 $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
                 foreach ($rows as $r) {
-                    $stock = (int)$r['stock_quantity'];
-                    $price = (float)$r['single_piece_price'];
+                    $stock = (int)$r['stock_qty'];
+                    $price = (float)$r['price'];
                     $cost = (float)$r['cost_price'];
 
                     $totalItems++;

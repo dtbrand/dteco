@@ -22,6 +22,15 @@ PHP 8.2 + MySQL B2B/retail ethnic-wear commerce platform (storefront, wholesale/
 - admin/developer/*.php, admin/pricing/index.php: fatal TypeError / DivisionByZero.
 - admin/assets/css/admin.css: styled sidebar Sign Out button.
 
+## Recommended For You rebuild (2026-12-05, user: "fixed this section real working and improvement ui")
+- New src/RecommendationEngine.php + api/recommendations.php: ranks in-stock products by category/fabric/occasion/price affinity to the shopper's viewed, saved, in-bag and purchased items, plus popularity. Bag and purchased items excluded. Trending mode (ratings/bestsellers) for new visitors.
+- New picks come first with a computed match %; pieces already viewed/saved follow as reminders (no match %). Each card shows a real reason line.
+- New UI: assets/css/home-recommendations.css + assets/js/home-recommendations.js (category pills with real counts, arrows, progress bar, add to bag retires the card, wishlist heart, quick view). Old rec code removed from home.js/home.css.
+- Fixed shared bugs reached from the section: wishlist drawer showed 'empty' after a heart click (dt-cart-sync.js), quick view showed 'SELECT COLOUR: UNDEFINED' (Shared/quickview.php), quick-view button hidden on touch tablets.
+- src/ReportManager.php now uses real columns stock_qty/price (was stock_quantity/single_piece_price).
+- frontend/start.sh waits for apt/dpkg on a fresh pod and exits (supervisor retries) if MariaDB never starts.
+- Tests: iteration_3 + backend/tests/test_recommendations.py; 66/66 backend tests pass.
+
 ## Status
 - Testing agent iteration_2: backend 54/54, frontend 100% (storefront, cart, wishlist, register/login, guest + member COD checkout saved to DB, admin login, 191 admin links 200, product CRUD, security 403/401).
 - Integrations NOT configured (keys blank by user's choice): Razorpay, Cashfree, WhatsApp Cloud API, couriers, SMTP. Razorpay keys can also be entered in Admin > Settings > Payment.
@@ -30,4 +39,4 @@ PHP 8.2 + MySQL B2B/retail ethnic-wear commerce platform (storefront, wholesale/
 ## Backlog
 - P1: Add real keys for Razorpay / WhatsApp Cloud API / SMTP / couriers when the user is ready.
 - P2: Re-upload hero videos/posters via Admin > Media.
-- P2: Known original-code quirks: legacy /admin/orders.php, report queries referencing non-existent columns (graceful fallbacks), customers.type ENUM lacks 'customer', banner counter mismatch, empty img src in quick-view/UPI QR.
+- P2: Known original-code quirks: legacy /admin/orders.php, customers.type ENUM lacks 'customer', banner counter mismatch, empty img src in quick-view/UPI QR.

@@ -1,0 +1,46 @@
+{
+  "summary": "Tested the rebuilt home 'Recommended For You' section (backend + UI) and re-ran the home page regression. Backend: new tests/test_recommendations.py passes 12/12. It covers GET trending mode, personal POST, ids sent as objects, items in the bag excluded, invalid/duplicate ids ignored, limit kept between 4 and 24, bad JSON handled, out-of-stock items excluded (one product toggled and then restored), no private fields in the response, and a logged-in customer with a COD order: purchased=1, the bought item is excluded, and the server-rendered DT_REC_INITIAL is in personal mode. The old suite test_arniya_php_app.py still passes 54/54. UI (Playwright): Trending mode shows 6 unique cards with the real badge (Bestseller/Heritage/Hot Deal...), no match % and no 'Match' text, and context 'Ranked by ratings & bestsellers'. Images fill the 4:5 frame (247x308 media = image) and the heart/quick-view buttons are stacked, not overlapping. Personal mode (viewed 2,3 + wishlist 1) POSTs the right body; the header reads 'Picked For You' / 'Based on 2 viewed · 1 saved'; match % is sorted high to low (78,64,59,35,32,26); reasons are 'Saved in your wishlist' and 'You viewed this recently'; the heart shows active for saved items. Bag exclusion in the UI works ('Based on 1 in bag', product 1 removed). Pills show the real counts, filter correctly, and 'All picks' restores. Prev/Next arrows and the progress bar update and disable at the ends. Add to Bag adds 1 line with qty 1, shows the green 'Added to Bag' state for about 1.6s, and the header badge reads 1. The heart adds and removes once per click. Quick view opens #quickViewOverlay. Card links go to /product.php?id=N. At 390px there are 2 cards plus a peek, arrows hidden, no horizontal overflow. At 768px 3 cards; at 1920px 5 cards. Hero, categories, trending, deals, collections, recently viewed, reviews and reels all render. No JS errors from home-recommendations.js and no PHP errors from the new code. ENV NOTE: on fork MariaDB was not running (the site returned 502/500) because start.sh ran while apt was still installing php8.2-mysql. Fixed with `supervisorctl restart frontend`.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/app/frontend/start.sh (env)", "issue": "On a fresh fork, start.sh ran while the sysdeps apt install was still running. mariadbd never started, so bootstrap_db.php failed with 'Connection refused' and the whole site returned 502/500 until the frontend program was restarted. start_mariadb should retry or fail loudly if the ping loop never succeeds."},
+      {"endpoint": "admin reports (ReportManager::getSummaryKpis)", "issue": "Pre-existing: php-fpm-app.log shows 'Unknown column stock_quantity' (products uses stock_qty). It falls back gracefully; not caused by this change."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Wishlist drawer (Shared/wishlist.php + assets/js/dt-cart-sync.js)", "issue": "Clicking the heart on a recommendation card (or any card using dtToggleWishlist) opens the wishlist drawer showing '1 SAVED ITEM' together with 'YOUR WISHLIST IS EMPTY'. Cause: dtToggleWishlist writes localStorage but never updates window.wishlistState, and renderWishlist() renders from that stale array. Fix: set window.wishlistState = list before opening the drawer. Pre-existing, but now very visible from this section.", "selector": "#wishlistDrawerModal", "priority": "MEDIUM"},
+      {"component": "Quick view modal (Shared/quickview.php ~line 870)", "issue": "Shows 'SELECT COLOUR: UNDEFINED' and no colour swatches. The API returns colors: [] for every product; Array.isArray([]) is true, so colorArr is [] and defaultColor is undefined. Fall back to ['Standard'] when the array is empty. Pre-existing; reached from .dtr-quick.", "selector": "#qvSelectedColorName", "priority": "MEDIUM"},
+      {"component": "Recommendation card quick view on tablets", "issue": "The .dtr-quick button has opacity 0 until hover. It is only forced visible at max-width 767px, so touch tablets between 768 and 1024px cannot see it. Use @media (hover: none) instead.", "selector": ".dtr-quick", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home Recommended For You", "issues": [
+        "In personal mode the top picks are the shopper's own viewed/saved items (78%, 64%, 59% for products 1, 2, 3). The 0.82 penalty does not push them below new items, so 'Recommended' mostly repeats what the user already saw. Consider a stronger penalty or capping revisits at 1-2 cards.",
+        "Every trending reason reads 'Bestseller in <category>' because all 6 products have is_bestseller set, so the reason line adds little variety. This is a data issue, but you could prefer 'Rated X by N shoppers' when everything is a bestseller.",
+        "After Add to Bag the card stays in the rail until reload, even though bag items are excluded on the next load. Optionally remove or re-rank it straight away.",
+        "Add to Bag and the heart both open a full-screen drawer (site-wide dtAddToCart/dtToggleWishlist behaviour), which interrupts browsing the rail. This may be intended."
+      ]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_recommendations.py", "/app/backend/tests/test_arniya_php_app.py", "/app/test_reports/pytest/pytest_recommendations.xml"],
+  "action_items": [
+    "dt-cart-sync.js dtToggleWishlist: update window.wishlistState = list (and re-render) so the wishlist drawer does not show 'empty' next to '1 saved item'.",
+    "Shared/quickview.php: treat an empty p.colors array as ['Standard'] to remove 'SELECT COLOUR: UNDEFINED'.",
+    "home-recommendations.css: show .dtr-quick under @media (hover: none), not only at max-width 767px.",
+    "Optional: rank already viewed/saved items lower in personal mode; remove a card from the rail after Add to Bag.",
+    "Optional: harden frontend/start.sh so MariaDB start is retried when packages are still installing."
+  ],
+  "critical_code_review_comments": [
+    "RecommendationEngine::purchasedIds runs one extra query per request; fine at this scale.",
+    "api/recommendations.php: an anonymous caller can send any ids, but only public fields come back, so there is no data leak. Products are filtered by ProductCatalog::getForRole(role), which is good.",
+    "home-recommendations.js: escaping is applied to all interpolated fields; fetch failure falls back to the server-rendered data. Good.",
+    "Old recommendation code is confirmed removed from home.js/home.css (only unrelated sortBy:'recommended' remains)."
+  ],
+  "updated_files": ["/app/backend/tests/test_recommendations.py"],
+  "success_rate": {"backend": "100% (12/12 new, 54/54 regression)", "frontend": "95% (all requested flows pass; 2 pre-existing shared-component bugs surfaced via this section)"},
+  "seed_data_creation": "None kept. Temporary COD orders for customer 106 (8323134044) are created and deleted inside the test, and product 5 stock is restored. Product 6 was set out of stock and then restored. The regression suite's TEST_Buyer order (id 9) and TEST_User customer (id 113) were deleted by id.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend && python -m pytest tests/test_recommendations.py -p no:xdist -v. It uses root mariadb over the socket for setup and cleanup. If the site returns 502 or empty products after a fork, check `pgrep mariadbd`; if it is missing, run `sudo supervisorctl restart frontend`. Add to Bag and the heart open drawers (#cartDrawerModal / #wishlistDrawerModal) that block further clicks, so close them before the next click. Quick view overlay is #quickViewOverlay.modal-overlay.open."
+}

@@ -219,13 +219,32 @@
         track.scrollBy({ left: dir * track.clientWidth * 0.85, behavior: 'smooth' });
     }
 
-    function flashAdded(btn) {
+    function countCategories(products) {
+        var counts = {};
+        products.forEach(function (p) { counts[p.category] = (counts[p.category] || 0) + 1; });
+        return Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; })
+            .map(function (name) { return { name: name, count: counts[name] }; });
+    }
+
+    // Items in the bag are no longer recommended: retire the card once added.
+    function retireCard(id) {
+        var card = track.querySelector('.dtr-card[data-product-id="' + id + '"]');
+        if (card) card.classList.add('is-leaving');
+        setTimeout(function () {
+            var data = state.data;
+            data.products = data.products.filter(function (p) { return Number(p.id) !== id; });
+            data.categories = countCategories(data.products);
+            var keep = track.scrollLeft;
+            render();
+            track.scrollLeft = keep;
+            syncScroll();
+        }, 300);
+    }
+
+    function flashAdded(btn, id) {
         btn.classList.add('is-added');
         btn.innerHTML = ICON.check + '<span>Added to Bag</span>';
-        setTimeout(function () {
-            btn.classList.remove('is-added');
-            btn.innerHTML = ICON.bag + '<span>Add to Bag</span>';
-        }, 1600);
+        setTimeout(function () { retireCard(id); }, 1300);
     }
 
     track.addEventListener('click', function (e) {
@@ -238,7 +257,8 @@
         if (action === 'cart') {
             if (typeof window.dtAddToCart === 'function') window.dtAddToCart(id);
             else if (typeof window.addToCart === 'function') window.addToCart(id, 1);
-            flashAdded(btn);
+            if (btn.classList.contains('is-added')) return;
+            flashAdded(btn, id);
         } else if (action === 'wish') {
             if (typeof window.dtToggleWishlist === 'function') window.dtToggleWishlist(id);
             else if (typeof window.toggleWishlistProduct === 'function') window.toggleWishlistProduct(id);

@@ -38,6 +38,7 @@ class RecommendationEngine
             $maxPop = max($maxPop, self::popularity($p));
         }
 
+        $seen = array_flip(array_merge($ids['viewed'], $ids['wishlist']));
         $ranked = [];
         foreach ($byId as $id => $p) {
             if (isset($exclude[$id]) || empty($p['in_stock'])) {
@@ -47,23 +48,22 @@ class RecommendationEngine
             if ($personal) {
                 [$affinity, $reason] = self::affinity($p, $profile);
                 $score = 0.85 * $affinity + 0.15 * $pop;
-                if (in_array($id, $ids['viewed'], true) || in_array($id, $ids['wishlist'], true)) {
-                    $score *= 0.82;
-                }
             } else {
                 $score = $pop;
                 $reason = self::trendingReason($p);
             }
-            $ranked[] = self::present($p, $score, $reason, $personal);
+            $isSeen = $personal && isset($seen[$id]);
+            $ranked[] = self::present($p, $score, $reason, $personal && !$isSeen) + ['seen' => $isSeen];
         }
 
-        usort($ranked, fn($a, $b) => $b['score'] <=> $a['score']);
+        // New discoveries first; pieces the shopper already viewed/saved follow as reminders.
+        usort($ranked, fn($a, $b) => [$a['seen'], $b['score']] <=> [$b['seen'], $a['score']]);
         $ranked = array_slice($ranked, 0, max(1, $limit));
 
         $categories = [];
         foreach ($ranked as &$item) {
             $categories[$item['category']] = ($categories[$item['category']] ?? 0) + 1;
-            unset($item['score']);
+            unset($item['score'], $item['seen']);
         }
         unset($item);
         arsort($categories);
@@ -182,11 +182,11 @@ class RecommendationEngine
     private static function trendingReason(array $p): array
     {
         $reviews = (int)($p['reviews_count'] ?? 0);
-        if (!empty($p['is_bestseller'])) {
-            return ['type' => 'bestseller', 'text' => 'Bestseller in ' . ($p['category'] ?: 'our store')];
-        }
         if ($reviews > 0 && (float)$p['rating'] >= 4) {
             return ['type' => 'rated', 'text' => 'Rated ' . number_format((float)$p['rating'], 1) . ' by ' . $reviews . ' shopper' . ($reviews === 1 ? '' : 's')];
+        }
+        if (!empty($p['is_bestseller'])) {
+            return ['type' => 'bestseller', 'text' => 'Bestseller in ' . ($p['category'] ?: 'our store')];
         }
         return ['type' => 'new', 'text' => 'Fresh in ' . ($p['category'] ?: 'the collection')];
     }

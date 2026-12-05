@@ -861,13 +861,13 @@ body.qv-modal-open #dtMobileBottomNav {
         window.currentQVProduct = p;
 
         /* Sizes list */
-        var sizeArr = Array.isArray(p.size) ? p.size : ['Free Size'];
+        var sizeArr = (Array.isArray(p.size) && p.size.length) ? p.size : ['Free Size'];
         var sizeBtnsHtml = sizeArr.map(function(s, idx) {
             return '<button type="button" class="pdp-size-btn ' + (idx === 0 ? 'active' : '') + '" data-sz="' + s + '">' + s + '</button>';
         }).join('');
 
         /* Colours list */
-        var colorArr = Array.isArray(p.colors) ? p.colors : (p.color ? [p.color] : ['Standard']);
+        var colorArr = (Array.isArray(p.colors) && p.colors.length) ? p.colors : (p.color ? [p.color] : ['Standard']);
         var defaultColor = colorArr[0];
 
         var colorSwatchesHtml = colorArr.map(function(c, idx) {

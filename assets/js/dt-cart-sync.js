@@ -182,6 +182,8 @@
             added = true;
         }
         localStorage.setItem('dtbrands_wishlist', JSON.stringify(list));
+        window.wishlistState = list;
+        if (typeof window.renderWishlist === 'function') window.renderWishlist();
 
         // Toast
         dtToast(added

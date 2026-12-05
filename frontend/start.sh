@@ -11,8 +11,17 @@ log() { echo "[arniya] $*"; }
 
 env_get() { grep -E "^$1=" "$APP_DIR/.env" 2>/dev/null | head -1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//'; }
 
+wait_for_apt() {
+  for _ in $(seq 1 300); do
+    pgrep -x apt-get >/dev/null || pgrep -x dpkg >/dev/null || pgrep -x apt >/dev/null || return 0
+    sleep 1
+  done
+}
+
 install_packages() {
-  if command -v php-fpm8.2 >/dev/null && command -v apache2 >/dev/null && command -v mariadbd >/dev/null; then
+  wait_for_apt
+  if command -v php-fpm8.2 >/dev/null && command -v apache2 >/dev/null && command -v mariadbd >/dev/null \
+    && php -m 2>/dev/null | grep -qi pdo_mysql; then
     return
   fi
   log "installing PHP 8.2, Apache and MariaDB"
@@ -50,6 +59,10 @@ start_mariadb() {
       mariadb-admin --socket="$SOCK" ping --silent >/dev/null 2>&1 && break
       sleep 1
     done
+  fi
+  if ! mariadb-admin --socket="$SOCK" ping --silent >/dev/null 2>&1; then
+    log "MariaDB failed to start (see /var/log/mariadb.err.log); exiting so supervisor retries"
+    exit 1
   fi
 
   local db user pass
